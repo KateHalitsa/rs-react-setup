@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { SearchSection } from "./components/SearchSection/SearchSection";
+import type { SearchParam } from "./types/types";
+
 /**
  * Placeholder starting point.
  *
@@ -7,14 +11,14 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 export function App() {
+  const [_searchParam, setSearchParam] = useState<SearchParam | null>(null);
+
+  function handleSearch(value: SearchParam) {
+    setSearchParam(value);
+}
   return (
     <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <SearchSection onSearch={handleSearch}></SearchSection>
     </main>
   );
 }

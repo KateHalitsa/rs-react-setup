@@ -3,6 +3,7 @@ import { SearchSection } from './components/SearchSection/SearchSection';
 import type { LocationResponse, Location, SearchParam } from './types/types';
 import { getLocationUrl } from './utils/getLocationUrl';
 import { ResultSection } from './components/ResultSecction/ResultSection';
+import Loader from './components/Loader/Loader';
 
 /**
  * Placeholder starting point.
@@ -16,10 +17,8 @@ export function App() {
   const [searchParam, setSearchParam] = useState<SearchParam | null>(null);
   const [locations, setLocations] = useState<Location[]>([]);
   const [error, setError] = useState<string | null>(null);
-  /*
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-*/
+
   useEffect(() => {
     if (!searchParam) return;
 
@@ -47,6 +46,10 @@ export function App() {
         if (error instanceof Error && error.name === 'AbortError') return;
 
         setError(error instanceof Error ? error.message : 'Something went wrong');
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
@@ -57,11 +60,15 @@ export function App() {
 
   function handleSearch(value: SearchParam) {
     setSearchParam(value);
+    setLoading(true);
+    setError(null);
+    setLocations([]);
   }
   return (
     <main>
       <SearchSection onSearch={handleSearch}></SearchSection>
       {error && <p>{error}</p>}
+      {loading && <Loader variant="fullscreen" />}
       <ResultSection locations={locations} searchParam={searchParam}></ResultSection>
     </main>
   );

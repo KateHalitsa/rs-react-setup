@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Location, WeatherResponse, SearchParam } from '../../types/types';
 import { getWeatherUrl } from '../../utils/getWeatherUrl';
+import Loader from '../Loader/Loader';
 
 type Props = {
   locations: Location[] | null;
@@ -9,8 +10,8 @@ type Props = {
 export function ResultSection({ locations, searchParam }: Props) {
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [weather, setWeather] = useState<WeatherResponse | null>(null);
-  const [_error, setError] = useState<string | null>(null);
-  const [_loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!selectedLocation || !searchParam) return;
 
@@ -36,8 +37,8 @@ export function ResultSection({ locations, searchParam }: Props) {
         const data: WeatherResponse = await response.json();
 
         setWeather(data);
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return;
+      } catch (caughtError) {
+        if (caughtError instanceof Error && caughtError.name === 'AbortError') return;
         setError('Failed to fetch weather');
       } finally {
         if (!controller.signal.aborted) {
@@ -56,9 +57,10 @@ export function ResultSection({ locations, searchParam }: Props) {
       {locations!.map((location) => (
         <button key={location.id} type="button" onClick={() => setSelectedLocation(location)}>
           {location.name}, {location.admin1}, {location.country}
+          {loading && <Loader variant="overlay" />}
+          {error && <p>{error}</p>}
           {selectedLocation?.id === location.id && (
             <>
-              {' '}
               {weather && (
                 <div>
                   <p>Temperature: {weather.current.temperature_2m}</p>

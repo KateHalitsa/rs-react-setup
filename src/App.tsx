@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { SearchSection } from "./components/SearchSection/SearchSection";
-import type { SearchParam } from "./types/types";
+import { useEffect, useState } from 'react';
+import { SearchSection } from './components/SearchSection/SearchSection';
+import type { LocationResponse, Location, SearchParam } from './types/types';
+import { getLocationUrl } from './utils/getLocationUrl';
+import { ResultSection } from './components/ResultSecction/ResultSection';
 
 /**
  * Placeholder starting point.
@@ -11,14 +13,56 @@ import type { SearchParam } from "./types/types";
  * you go, and record each decision in CHANGELOG.md.
  */
 export function App() {
-  const [_searchParam, setSearchParam] = useState<SearchParam | null>(null);
+  const [searchParam, setSearchParam] = useState<SearchParam | null>(null);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  /*
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+*/
+  useEffect(() => {
+    if (!searchParam) return;
+
+    const controller = new AbortController();
+
+    async function fetchLocations() {
+      try {
+        const response = await fetch(getLocationUrl(searchParam!.city), {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to find location');
+        }
+
+        const data: LocationResponse = await response.json();
+
+        if (!data.results || data.results.length === 0) {
+          throw new Error('Country not found');
+        }
+
+        setError(null);
+        setLocations(data.results);
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+
+        setError(error instanceof Error ? error.message : 'Something went wrong');
+      }
+    }
+
+    fetchLocations();
+
+    return () => controller.abort();
+  }, [searchParam]);
 
   function handleSearch(value: SearchParam) {
     setSearchParam(value);
-}
+  }
   return (
     <main>
       <SearchSection onSearch={handleSearch}></SearchSection>
+      {error && <p>{error}</p>}
+      <ResultSection locations={locations} searchParam={searchParam}></ResultSection>
     </main>
   );
 }

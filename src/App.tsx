@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { SearchSection } from './components/SearchSection/SearchSection';
-import type { LocationResponse, Location, SearchParam } from './types/types';
+import type { LocationResponse, Location, SearchParam, SavedLocation } from './types/types';
 import { getLocationUrl } from './utils/getLocationUrl';
 import { ResultSection } from './components/ResultSecction/ResultSection';
 import Loader from './components/Loader/Loader';
+import { locationsReducer } from './utils/reducer';
 
 /**
  * Placeholder starting point.
@@ -13,11 +14,16 @@ import Loader from './components/Loader/Loader';
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
+export type SavedLocationsState = SavedLocation[];
+
+const initialState: SavedLocationsState = [];
 export function App() {
   const [searchParam, setSearchParam] = useState<SearchParam | null>(null);
   const [locations, setLocations] = useState<Location[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const[_savedLocations, dispatch] = useReducer(locationsReducer,initialState);
 
   useEffect(() => {
     if (!searchParam) return;
@@ -69,7 +75,7 @@ export function App() {
       <SearchSection onSearch={handleSearch}></SearchSection>
       {error && <p>{error}</p>}
       {loading && <Loader variant="fullscreen" />}
-      <ResultSection locations={locations} searchParam={searchParam}></ResultSection>
+      <ResultSection locations={locations} searchParam={searchParam} dispatch={dispatch}></ResultSection>
     </main>
   );
 }

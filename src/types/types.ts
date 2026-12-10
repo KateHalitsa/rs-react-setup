@@ -1,8 +1,7 @@
 export const METRICS = ['metric', 'imperial'] as const;
-export type Metric = 'metric' | 'imperial';
 export interface SearchParam {
   city: string;
-  metric: Metric;
+  metric: Units;
 }
 export interface Location {
   id: number;
@@ -14,12 +13,13 @@ export interface Location {
 }
 
 export interface LocationResponse {
-  results: Location[];
+  results?: Location[];
 }
 export interface Weather {
   temperature_2m: number;
   relative_humidity_2m: number;
   wind_speed_10m: number;
+  weather_code:number;
 }
 
 export interface WeatherResponse {
@@ -27,4 +27,17 @@ export interface WeatherResponse {
   longitude: number;
   timezone: string;
   current: Weather;
+}
+export type Units = "metric" | "imperial";
+export type Status = "idle" | "loading" | "success" | "error";
+
+export interface SavedLocation {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  units: Units; // per-location, chosen at search time
+  weather?: {tempC: number; code: number; fetchedAt: number }; // cached result
+  status: Status; // per-item fetch lifecycle
+  error?: string;
 }

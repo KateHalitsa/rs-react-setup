@@ -19,7 +19,7 @@ export interface Weather {
   temperature_2m: number;
   relative_humidity_2m: number;
   wind_speed_10m: number;
-  weather_code:number;
+  weather_code: number;
 }
 
 export interface WeatherResponse {
@@ -28,8 +28,8 @@ export interface WeatherResponse {
   timezone: string;
   current: Weather;
 }
-export type Units = "metric" | "imperial";
-export type Status = "idle" | "loading" | "success" | "error";
+export type Units = 'metric' | 'imperial';
+export type Status = 'idle' | 'loading' | 'success' | 'error';
 
 export interface SavedLocation {
   id: string;
@@ -37,7 +37,7 @@ export interface SavedLocation {
   latitude: number;
   longitude: number;
   units: Units; // per-location, chosen at search time
-  weather?: {tempC: number; code: number; fetchedAt: number }; // cached result
+  weather?: { tempC: number; code: number; fetchedAt: number }; // cached result
   status: Status; // per-item fetch lifecycle
   error?: string;
 }

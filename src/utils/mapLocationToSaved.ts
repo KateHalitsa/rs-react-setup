@@ -1,7 +1,9 @@
-import type { SavedLocation,Location, Units } from "../types/types";
+import type { SavedLocation, Location, Units, Weather } from '../types/types';
+import { mapWeatherToSaved } from './mapWeatherToSaved';
 
 export function mapLocationToSaved(
   location: Location,
+  weather: Weather,
   units: Units,
 ): SavedLocation {
   return {
@@ -9,7 +11,8 @@ export function mapLocationToSaved(
     name: location.name,
     latitude: location.latitude,
     longitude: location.longitude,
+    weather: mapWeatherToSaved(weather),
     units,
-    status: 'idle',
+    status: 'success',
   };
 }

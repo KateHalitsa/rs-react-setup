@@ -1,10 +1,19 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { SearchSection } from './components/SearchSection/SearchSection';
-import type { LocationResponse, Location, SearchParam, SavedLocation } from './types/types';
+import type {
+  LocationResponse,
+  Location,
+  SearchParam,
+  SavedLocation,
+  WeatherResponse,
+} from './types/types';
 import { getLocationUrl } from './utils/getLocationUrl';
 import { ResultSection } from './components/ResultSecction/ResultSection';
 import Loader from './components/Loader/Loader';
-import { locationsReducer } from './utils/reducer';
+import { ACTIONS, locationsReducer } from './utils/reducer';
+import { List } from './components/List/List';
+import { getWeatherUrl } from './utils/getWeatherUrl';
+import { mapWeatherToSaved } from './utils/mapWeatherToSaved';
 
 /**
  * Placeholder starting point.
@@ -22,9 +31,12 @@ export function App() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [savedLocations, dispatch] = useReducer(locationsReducer, initialState);
+  const [selectedSavedLocationId, setSelectedSavedLocationId] = useState<string | null>(null);
 
-  const[_savedLocations, dispatch] = useReducer(locationsReducer,initialState);
-
+  const selectedSavedLocation =
+    savedLocations.find((location) => location.id === selectedSavedLocationId) ?? null;
   useEffect(() => {
     if (!searchParam) return;
 
@@ -63,19 +75,113 @@ export function App() {
 
     return () => controller.abort();
   }, [searchParam]);
+  const activeRequests = useRef(new Map<string, AbortController>());
 
+  useEffect(() => {
+    const savedIds = new Set(savedLocations.map((location) => location.id));
+
+    activeRequests.current.forEach((controller, id) => {
+      if (!savedIds.has(id)) {
+        controller.abort();
+        activeRequests.current.delete(id);
+      }
+    });
+
+    savedLocations.forEach((location) => {
+      if (location.status !== 'loading') return;
+
+      if (activeRequests.current.has(location.id)) return;
+
+      const controller = new AbortController();
+
+      activeRequests.current.set(location.id, controller);
+
+      async function fetchWeather() {
+        try {
+          const response = await fetch(
+            getWeatherUrl(location.latitude, location.longitude, location.units),
+            { signal: controller.signal },
+          );
+
+          if (!response.ok) {
+            throw new Error('Weather request failed');
+          }
+
+          const data: WeatherResponse = await response.json();
+
+          if (controller.signal.aborted) return;
+
+          dispatch({
+            type: ACTIONS.FETCH_SUCCESS,
+            payload: {
+              id: location.id,
+              weather: mapWeatherToSaved(data.current),
+            },
+          });
+        } catch (error) {
+          if (controller.signal.aborted) return;
+
+          dispatch({
+            type: ACTIONS.FETCH_ERROR,
+            payload: {
+              id: location.id,
+              error: error instanceof Error ? error.message : 'Something went wrong',
+            },
+          });
+        } finally {
+          if (activeRequests.current.get(location.id) === controller) {
+            activeRequests.current.delete(location.id);
+          }
+        }
+      }
+
+      void fetchWeather();
+    });
+  }, [savedLocations]);
+
+  useEffect(() => {
+    return () => {
+      activeRequests.current.forEach((controller) => {
+        controller.abort();
+      });
+
+      activeRequests.current.clear();
+    };
+  }, []);
   function handleSearch(value: SearchParam) {
     setSearchParam(value);
     setLoading(true);
     setError(null);
     setLocations([]);
+    setSelectedLocation(null);
+    setSelectedSavedLocationId(null);
   }
+
   return (
-    <main>
-      <SearchSection onSearch={handleSearch}></SearchSection>
-      {error && <p>{error}</p>}
-      {loading && <Loader variant="fullscreen" />}
-      <ResultSection locations={locations} searchParam={searchParam} dispatch={dispatch}></ResultSection>
-    </main>
+    <>
+      <main>
+        <SearchSection onSearch={handleSearch}></SearchSection>
+        {error && <p>{error}</p>}
+        {loading && <Loader variant="fullscreen" />}
+        <ResultSection
+          locations={locations}
+          searchParam={searchParam}
+          dispatch={dispatch}
+          selectedSavedLocation={selectedSavedLocation}
+          selectedLocation={selectedLocation}
+          onSelectLocation={setSelectedLocation}
+        ></ResultSection>
+      </main>
+      <aside>
+        <List
+          savedLocations={savedLocations}
+          dispatch={dispatch}
+          onOpen={(location) => {
+            setSelectedLocation(null);
+            setSelectedSavedLocationId(location.id);
+          }}
+        />
+      </aside>
+    </>
   );
 }

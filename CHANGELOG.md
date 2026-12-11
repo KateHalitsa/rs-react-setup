@@ -25,3 +25,50 @@
 - **Concepts explained:** WMO weather code as a compact condition descriptor; the task fixes the saved weather shape, while the raw API response can differ and must be mapped.
 - **TODO:** Update `types.ts`, `getWeatherUrl` (request `weather_code`), and `Reducer.ts` (`fetch/error` payload carries `error`). Still open: error-clearing policy, duplicate ids, exhaustiveness, optional geocoding results.
 
+## 2026-12-09 — Weather mapping, transient current fields, and error clearing
+
+- **Did:** Mapped the forecast response into the fixed saved shape in `mapLocationToSaved`; requested `weather_code` from the forecast API; kept humidity/wind only for the current result (not persisted); cleared `error` on `fetch/start` and `fetch/success`.
+- **Options considered:** Store all weather fields in `SavedLocation` vs the fixed `{ tempC, code, fetchedAt }` shape; persist humidity/wind vs keep them transient; carry error text in the action payload vs a separate store; clear `error` on start/success vs keep until overwritten. Reading: `docs/TASK.md` → Feature 3, Feature 4.
+- **Decision & justification:** Saved weather uses the minimal fixed shape (temperature + WMO code + fetchedAt); humidity and wind are only for the current result; error text travels in the payload and is cleared on `start`/`success` so a stale error can't survive a refetch.
+- **Concepts explained:** Mapping a raw API response into a fixed domain model; transient vs persisted state; keeping per-item lifecycle states consistent.
+- **TODO:** Refetch wiring for saved items; stale `weather` when switching selection or opening a saved item; guard saving before weather loads; formatting and lint warnings; source-of-truth and effect-triggering choices still need to be articulated and logged.
+
+## 2026-12-09 — Source of truth and saved-item refresh
+
+- **Did:** Chose how the current search result and the saved list relate, and how a saved item's weather is refreshed. To be implemented by the student.
+- **Options considered:** Current result as a separate copy vs a single source of truth; showing a saved item from a stored copy vs looking it up by `id` in the current array; refreshing a saved item via a "Refresh" button vs auto-refresh. Criteria: data freshness, avoiding duplicated state, Feature 4 (per-item refetch), testability. Reading: `docs/TASK.md` → Feature 4; React "Sharing State Between Components".
+- **Decision & justification:** The saved item is the single source for its own weather — the UI reads it by `id` from the current array (no stale copy), while local `weather` state stays for search results only. Per-item refresh is user-triggered via a "Refresh" button in the list.
+- **Concepts explained:** Single source of truth vs copies; deriving an item by `id` from the current array; user-triggered refetch vs automatic.
+- **TODO:** Decide how the refetch `useEffect` is triggered by the Refresh action (status-driven vs explicit request token) and how it cleans up; still open: Error Boundary, custom-hook boundary, testing strategy; fix save-before-weather and idle+weather status.
+
+## 2026-12-09 — Refetch trigger for saved items
+
+- **Did:** Chose how clicking Refresh on a saved item triggers its weather refetch through `useEffect`. To be implemented by the student.
+- **Options considered:** Status-driven effect (`fetch/start` sets `loading`, the effect fetches items in `loading` and dispatches success/error) vs explicit request token (`requestId`) vs a local pending queue. Criteria: exactly-once per click, no duplicate requests, separating "spinner" from "trigger", aborting stale responses, testability, fit with the chosen semantic actions. Reading: `docs/hooks.md` → `useEffect`; `docs/TASK.md` → Feature 6.
+- **Decision & justification:** Variant A (status-driven) — it integrates most simply with the existing reducer: `status: 'loading'` signals the effect to fetch, and disabling the button plus tracking in-flight requests prevents duplicate requests without adding new fields to `SavedLocation`.
+- **Concepts explained:** Using `status` as both UI state and effect trigger; why the effect must select only `loading` items and abort stale responses; tracking in-flight ids to avoid double fetches.
+- **TODO:** Implement Refresh in `List` plus the refetch effect with abort/duplicate guards; fix the save-before-weather crash and the `status: 'idle'` + `weather` inconsistency; still open: Error Boundary, custom-hook boundary, testing strategy.
+
+## 2026-12-09 — Save gating and initial status
+
+- **Did:** Chose to disable the "Save location" button until the current weather is loaded, and to create a newly saved location with `status: 'success'` (weather already present).
+- **Options considered:** Disable/hide Save until `weather` vs add safely without weather; new item with `status: 'idle'` (then refetch) vs `status: 'success'` (weather already fetched). Criteria: avoiding a crash on missing weather, coherence between `status` and `weather`, avoiding unnecessary requests. Reading: `docs/TASK.md` → Feature 4.
+- **Decision & justification:** Disable Save until `weather` is available, and set the new saved item to `status: 'success'` — the saved item already carries the fetched weather, so `idle` would contradict its state.
+- **Concepts explained:** Keeping `status` consistent with the presence of `weather`; guarding a UI action on required data instead of using non-null assertions.
+- **TODO:** Implement Save gating + `status: 'success'` on add; implement Refresh + the status-driven refetch effect with abort and in-flight guards; still open: Error Boundary, custom-hook boundary, testing strategy.
+
+## 2026-12-09 — Temperature units and saved-item detail view
+
+- **Did:** Chose how temperature is stored relative to units, and clarified what a saved item shows versus what happens when it is opened.
+- **Options considered:** Store canonical Celsius (convert on display) vs store in the location's own `units` (interpret `tempC` per `units`). Saved list shows cached weather vs opening triggers a live fetch of a fuller description. Criteria: meaning of the fixed `tempC` field, where conversion happens, keeping cached summary vs live detail separate, avoiding duplicate fetch paths. Reading: `docs/TASK.md` → Feature 4.
+- **Decision & justification:** Store temperature in the location's `units` — `tempC` holds the value in that item's units, so consumers must read `units` to interpret/display it. The saved list shows the cached `weather`; opening a saved item fetches a fresh, expanded description (humidity/wind) into transient detail state, not persisted (the fixed saved shape only holds `tempC`, `code`, `fetchedAt`).
+- **Concepts explained:** Interpreting a number together with its unit; cached summary vs live detail; transient detail state vs the persisted model.
+- **TODO:** Fix the detail effect re-fetching when `selectedSavedLocation` changes (duplicate requests on Refresh); reset selection on new search; still open: persistence, Error Boundary, custom-hook boundary, testing strategy.
+
+## 2026-12-09 — Saved-item detail: fresh fetch on open
+
+- **Did:** Confirmed that opening a saved item fetches a fresh, expanded weather description (humidity/wind) into transient detail state, keyed to the item's stable `id`.
+- **Options considered:** Saved detail reads the cached `weather` vs a fresh fetch on open. Criteria: freshness, consistency with the logged intent, avoiding duplicate fetches on Refresh, loading/error UX. Reading: `docs/TASK.md` → Feature 4; `docs/hooks.md` → `useEffect`.
+- **Decision & justification:** Fresh fetch on open (B) — it matches the project's already-recorded intention. The detail effect should depend on the stable `selectedSavedLocation.id` so it runs once per open and is not re-triggered by list updates; reset detail state on id change and show loading/error.
+- **Concepts explained:** Stable dependency (`id`) vs object identity; effect cleanup when the selected id changes; transient detail state vs the cached summary.
+- **TODO:** Implement the id-keyed detail effect plus loading/error in the saved branch; remove the unused `Units` import; run `pnpm format:fix`; then move to persistence (`useLocalStorage`).

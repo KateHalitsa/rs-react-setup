@@ -1,4 +1,4 @@
-import type { Units } from "../types/types";
+import type { Units } from '../types/types';
 
 export const getWeatherUrl = (latitude: number, longitude: number, units: Units) => {
   const params = new URLSearchParams({

@@ -136,6 +136,12 @@ export function ResultSection({
       payload: mapLocationToSaved(location, weather, searchParam.metric),
     });
   }
+  function handleSelectLocation(location: Location) {
+    setWeather(null);
+    setError(null);
+    setLoading(false);
+    onSelectLocation(location);
+  }
   return (
     <>
       {selectedSavedLocation ? (
@@ -161,7 +167,7 @@ export function ResultSection({
         (locations ?? []).map((location) => (
           <div key={location.id}>
             <div>
-              <button type="button" onClick={() => onSelectLocation(location)}>
+              <button type="button" onClick={() => handleSelectLocation(location)}>
                 {location.name}, {location.admin1}, {location.country}
               </button>
 

@@ -72,3 +72,19 @@
 - **Decision & justification:** Fresh fetch on open (B) — it matches the project's already-recorded intention. The detail effect should depend on the stable `selectedSavedLocation.id` so it runs once per open and is not re-triggered by list updates; reset detail state on id change and show loading/error.
 - **Concepts explained:** Stable dependency (`id`) vs object identity; effect cleanup when the selected id changes; transient detail state vs the cached summary.
 - **TODO:** Implement the id-keyed detail effect plus loading/error in the saved branch; remove the unused `Units` import; run `pnpm format:fix`; then move to persistence (`useLocalStorage`).
+
+## 2026-12-09 — Persistence hook: generic `useLocalStorage` + sync
+
+- **Did:** Chose the persistence approach and the custom-hook boundary. To be implemented by the student.
+- **Options considered:** Integration as (1) generic `useLocalStorage<T>` + synchronization with the reducer vs (2) a `usePersistedReducer` composed over `useLocalStorage` vs (3) `useLocalStorage` alone (conflicts with the chosen reducer). Also which logic to extract into hooks. Criteria: no second source of truth, lazy read and broken-JSON handling, testability of the hook, reuse for other types, keeping components readable. Reading: `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** Generic `useLocalStorage<T>(key, initial)` with synchronization to the reducer; other fetch effects stay inline in components for now — keeps the change small and components readable, and extraction can be revisited if duplication or testability demands it.
+- **Concepts explained:** A custom hook as a reusable persistence primitive; lazy initial state; syncing an external store with React state; watching for a duplicate source of truth.
+- **TODO:** Implement `useLocalStorage` + sync; decide what exactly is persisted (whole array vs sanitized status/error); still open: Error Boundary, testing strategy.
+
+## 2026-12-09 — What persists: sanitized saved locations
+
+- **Did:** Chose to persist a sanitized saved-locations payload: stable city/weather data only, with transient `status` normalized on load and `error` dropped.
+- **Options considered:** Persist the whole `SavedLocation[]` (including `status`/`error`) vs persist sanitized stable fields and normalize transient request state on load. Criteria: avoiding a stuck `loading` or stale `error` after reload, whether reload should auto-refetch, where sanitization lives, impact on the generic hook. Reading: `docs/TASK.md` → Feature 4, Feature 5.
+- **Decision & justification:** Persist sanitized data (B) — `loading` and `error` describe in-flight requests, not the city's permanent data; after a restart the app must not show a stale error or endless loading.
+- **Concepts explained:** Distinguishing persisted domain data from transient request state; normalizing on load; keeping a generic storage hook separate from app-specific sanitization.
+- **TODO:** Implement sanitization (on read and/or before writing) and the generic `useLocalStorage`; fix the `set-state-in-effect` lint error; run `pnpm format:fix`; still open: Error Boundary, testing strategy.

@@ -14,6 +14,8 @@ import { ACTIONS, locationsReducer } from './utils/reducer';
 import { List } from './components/List/List';
 import { getWeatherUrl } from './utils/getWeatherUrl';
 import { mapWeatherToSaved } from './utils/mapWeatherToSaved';
+import { normalizeSavedLocations } from './utils/normalizeSavedLocations';
+import { useLocalStorage } from './hooks/useLocalStorage';
 
 /**
  * Placeholder starting point.
@@ -25,18 +27,33 @@ import { mapWeatherToSaved } from './utils/mapWeatherToSaved';
  */
 export type SavedLocationsState = SavedLocation[];
 
-const initialState: SavedLocationsState = [];
+const STORAGE_KEY = 'savedLocations';
+
 export function App() {
   const [searchParam, setSearchParam] = useState<SearchParam | null>(null);
   const [locations, setLocations] = useState<Location[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
-  const [savedLocations, dispatch] = useReducer(locationsReducer, initialState);
+
+  const [persistedLocations, setPersistedLocations] = useLocalStorage<SavedLocation[]>(
+    STORAGE_KEY,
+    [],
+  );
+
+  const [savedLocations, dispatch] = useReducer(
+    locationsReducer,
+    persistedLocations,
+    normalizeSavedLocations,
+  );
   const [selectedSavedLocationId, setSelectedSavedLocationId] = useState<string | null>(null);
 
   const selectedSavedLocation =
     savedLocations.find((location) => location.id === selectedSavedLocationId) ?? null;
+
+  useEffect(() => {
+    setPersistedLocations(normalizeSavedLocations(savedLocations));
+  }, [savedLocations, setPersistedLocations]);
   useEffect(() => {
     if (!searchParam) return;
 

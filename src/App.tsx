@@ -16,6 +16,8 @@ import { getWeatherUrl } from './utils/getWeatherUrl';
 import { mapWeatherToSaved } from './utils/mapWeatherToSaved';
 import { normalizeSavedLocations } from './utils/normalizeSavedLocations';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { ErrorBoundary } from './components/MyErrorBoundary/ErrorBoundary';
+import { ErrorTestComponent } from './components/MyErrorBoundary/ErrorTestComponent';
 
 /**
  * Placeholder starting point.
@@ -50,7 +52,13 @@ export function App() {
 
   const selectedSavedLocation =
     savedLocations.find((location) => location.id === selectedSavedLocationId) ?? null;
+  const [localResetKey, setLocalResetKey] = useState(0);
+  const [shouldThrow, setShouldThrow] = useState(false);
 
+  function handleLocalRetry() {
+    setShouldThrow(false);
+    setLocalResetKey((prev) => prev + 1);
+  }
   useEffect(() => {
     setPersistedLocations(normalizeSavedLocations(savedLocations));
   }, [savedLocations, setPersistedLocations]);
@@ -176,29 +184,41 @@ export function App() {
 
   return (
     <>
-      <main>
-        <SearchSection onSearch={handleSearch}></SearchSection>
-        {error && <p>{error}</p>}
-        {loading && <Loader variant="fullscreen" />}
-        <ResultSection
-          locations={locations}
-          searchParam={searchParam}
-          dispatch={dispatch}
-          selectedSavedLocation={selectedSavedLocation}
-          selectedLocation={selectedLocation}
-          onSelectLocation={setSelectedLocation}
-        ></ResultSection>
-      </main>
-      <aside>
-        <List
-          savedLocations={savedLocations}
-          dispatch={dispatch}
-          onOpen={(location) => {
-            setSelectedLocation(null);
-            setSelectedSavedLocationId(location.id);
-          }}
-        />
-      </aside>
+      <div>
+        <main>
+          <SearchSection onSearch={handleSearch} />
+
+          {error && <p>{error}</p>}
+          {loading && <Loader variant="fullscreen" />}
+          <button type="button" onClick={() => setShouldThrow(true)}>
+            Trigger error
+          </button>
+
+          <ErrorBoundary key={localResetKey} onRetry={handleLocalRetry}>
+            <ErrorTestComponent shouldThrow={shouldThrow} />
+
+            <ResultSection
+              locations={locations}
+              searchParam={searchParam}
+              dispatch={dispatch}
+              selectedSavedLocation={selectedSavedLocation}
+              selectedLocation={selectedLocation}
+              onSelectLocation={setSelectedLocation}
+            />
+          </ErrorBoundary>
+        </main>
+
+        <aside>
+          <List
+            savedLocations={savedLocations}
+            dispatch={dispatch}
+            onOpen={(location) => {
+              setSelectedLocation(null);
+              setSelectedSavedLocationId(location.id);
+            }}
+          />
+        </aside>
+      </div>
     </>
   );
 }

@@ -88,3 +88,29 @@
 - **Decision & justification:** Persist sanitized data (B) — `loading` and `error` describe in-flight requests, not the city's permanent data; after a restart the app must not show a stale error or endless loading.
 - **Concepts explained:** Distinguishing persisted domain data from transient request state; normalizing on load; keeping a generic storage hook separate from app-specific sanitization.
 - **TODO:** Implement sanitization (on read and/or before writing) and the generic `useLocalStorage`; fix the `set-state-in-effect` lint error; run `pnpm format:fix`; still open: Error Boundary, testing strategy.
+
+## 2026-12-09 — Error Boundary: placement, fallback, logging, test trigger
+
+- **Did:** Chose the Error Boundary design: placement, recovery, logging vs surfacing, and the test-trigger button. To be implemented by the student.
+- **Options considered:** Placement: single root vs root + local around the weather section vs multiple section boundaries. Recovery: full reload vs boundary reset/re-render vs reset app state. Logging vs surfacing: log in `componentDidCatch` with a generic message vs show `error.message`/stack. Test trigger: throw-in-render component with an always-visible button vs dev-only vs a labelled "danger zone". Criteria: blast radius and what keeps working; recovering without reload and without losing data; not leaking internals while still logging (Feature 7 requires logging); the trigger must throw during render, be an obvious demonstration, and not interfere with normal use. Reading: `docs/README.md` → Error Boundary; `docs/TASK.md` → Feature 7.
+- **Decision & justification:** Placement B — a root boundary protects the whole app and a local boundary around the main weather section isolates its failure so the rest keeps working. Recovery B — re-rendering allows recovery without a page reload and without losing saved locations. Logging A — `componentDidCatch` records the error for the developer without exposing internal details to the user. Test trigger A — a dedicated component throws during render behind an always-visible button, demonstrating the boundary regardless of build mode.
+- **Concepts explained:** Error Boundary as the one allowed class component; `getDerivedStateFromError` (fallback) vs `componentDidCatch` (logging); it catches render/lifecycle errors but not event-handler or async errors; resetting a boundary needs a mechanism (reset key / remount / cleared cause).
+- **TODO:** Define how "Try again" clears the cause of the throw (lift and clear the flag vs remount with a new key vs a combination); implement; still open: testing strategy, deployment.
+
+> **2026-12-09 — Note:** the Error Boundary entry written earlier was absent from the file when re-checked; it has been re-added here.
+
+## 2026-12-09 — Error Boundary recovery mechanism
+
+- **Did:** Defined how "Try again" resets the boundary together with the cause of the error.
+- **Options considered:** Lift and clear the throw flag above the boundary (+ reset the boundary) vs remount the subtree with a new `key` vs a combination. Criteria: works for the test trigger and for other recoverable errors, clears the actual cause, avoids an immediate re-throw, keeps coupling low. Reading: `docs/TASK.md` → Feature 7; `docs/README.md` → Error Boundary.
+- **Decision & justification:** Combination (C) — reset the cause and the boundary state together, so it works not only for the test component but also for recovering from other fixable errors.
+- **Concepts explained:** A boundary reset alone only re-renders children; if the cause persists it throws again, so the cause must be cleared too; a `resetKey`/`key` remount can also clear child state.
+- **TODO:** Implement the class Error Boundary + fallback + recovery + test trigger; still open: testing strategy, deployment.
+
+## 2026-12-09 — Error Boundary implemented
+
+- **Did:** Implemented the class `ErrorBoundary` (`getDerivedStateFromError` for the fallback, `componentDidCatch` for logging), a root boundary in `Root` and a local boundary in `App` around the result/weather section plus the throw-in-render test component; the trigger button stays outside the local boundary so it remains visible. Recovery uses the combination (C): clear the throw flag and remount the boundary via `key`.
+- **Options considered:** Already recorded above — placement B, recovery B/C, logging A, test trigger A.
+- **Decision & justification:** Implemented per the logged decisions; the local boundary wraps only `ResultSection` + `ErrorTestComponent`, leaving `SearchSection` and `List` outside so the rest of the UI keeps working.
+- **Concepts explained:** A boundary catches render/lifecycle errors but not event-handler/async ones; remounting by `key` also clears child state; keeping the trigger outside the boundary keeps it visible when the fallback shows.
+- **TODO:** Feature 8 — testing strategy; deployment; remaining lint warnings and the `ResultSection` abort/loading edge case.

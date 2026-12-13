@@ -53,7 +53,7 @@ export function normalizeSavedLocations(raw: unknown): SavedLocation[] {
     latitude: location.latitude,
     longitude: location.longitude,
     units: location.units,
-    weather: location.weather,
+    ...(location.weather ? { weather: location.weather } : {}),
     status: location.weather ? 'success' : 'idle',
   }));
 }

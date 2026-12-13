@@ -114,3 +114,11 @@
 - **Decision & justification:** Implemented per the logged decisions; the local boundary wraps only `ResultSection` + `ErrorTestComponent`, leaving `SearchSection` and `List` outside so the rest of the UI keeps working.
 - **Concepts explained:** A boundary catches render/lifecycle errors but not event-handler/async ones; remounting by `key` also clears child state; keeping the trigger outside the boundary keeps it visible when the fallback shows.
 - **TODO:** Feature 8 — testing strategy; deployment; remaining lint warnings and the `ResultSection` abort/loading edge case.
+
+## 2026-12-09 — Testing strategy
+
+- **Did:** Chose the test surface, network-mocking approach and query strategy for Feature 8.
+- **Options considered:** Surface — pure logic (reducer/mappers/normalizer/URL builders), custom hook, component behavior, Error Boundary fallback; network — `vi.stubGlobal('fetch', vi.fn())` vs MSW vs injected fetch; queries — RTL role/label/text + `userEvent` vs test ids/classes. Criteria: behavior vs implementation detail, coverage ≥80% statements, determinism (mock network, control `Date.now`, abort), maintenance cost, no duplication across layers. Reading: `docs/TASK.md` → Feature 8; `docs/README.md` → Vitest · RTL.
+- **Decision & justification:** All four levels — each covers its own responsibility, without repeating the same logic at multiple layers for test count. Network: `vi.stubGlobal('fetch', vi.fn())` with fake `Response` — enough for a fetch-based app. Queries: RTL + `userEvent` — assert what the user can access, so tests are less coupled to internals.
+- **Concepts explained:** Fake `Response` objects and restoring stubbed globals; querying by role/label/text; keeping pure-logic tests separate from UI tests.
+- **TODO:** Replace the failing smoke test; write tests slice by slice (reducer → utils → hook → components → boundary); reach the coverage thresholds; deployment.

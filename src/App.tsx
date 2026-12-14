@@ -18,7 +18,7 @@ import { normalizeSavedLocations } from './utils/normalizeSavedLocations';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { ErrorBoundary } from './components/MyErrorBoundary/ErrorBoundary';
 import { ErrorTestComponent } from './components/MyErrorBoundary/ErrorTestComponent';
-
+import './App.scss';
 /**
  * Placeholder starting point.
  *

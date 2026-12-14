@@ -122,3 +122,20 @@
 - **Decision & justification:** All four levels — each covers its own responsibility, without repeating the same logic at multiple layers for test count. Network: `vi.stubGlobal('fetch', vi.fn())` with fake `Response` — enough for a fetch-based app. Queries: RTL + `userEvent` — assert what the user can access, so tests are less coupled to internals.
 - **Concepts explained:** Fake `Response` objects and restoring stubbed globals; querying by role/label/text; keeping pure-logic tests separate from UI tests.
 - **TODO:** Replace the failing smoke test; write tests slice by slice (reducer → utils → hook → components → boundary); reach the coverage thresholds; deployment.
+
+## 2026-12-09 — Unit tests implemented
+
+- **Did:** Wrote Vitest + RTL tests for the reducer, the `utils` (URL builders, mappers, `normalizeSavedLocations`), `useLocalStorage`, `SearchSection`, `List`, `Loader`, `ErrorBoundary`, `ResultSection`, and `App` integration (mocked `fetch` routing geocoding vs forecast). Replaced the starter smoke test with real behavior tests.
+- **Options considered:** Implemented the logged testing strategy: all four levels; `vi.stubGlobal('fetch', vi.fn())` with fake `Response`; RTL role/label/text + `userEvent`.
+- **Decision & justification:** Implemented the chosen strategy; tests assert user-visible behavior and mock all network.
+- **Concepts explained:** Fake `Response`, stubbing/restoring `fetch`, deferred promises for loading states, fake timers for `fetchedAt`, `renderHook`/`act`, RTL queries and `userEvent`, abort assertions.
+- **Results:** `pnpm test` 66/66; coverage statements 85.64%, lines 87.37%, branches 81.28%, functions 93.84% (thresholds 80/50/50/80 met); `pnpm build` and `pnpm verify:harness` pass.
+- **TODO:** Deployment (choose a host); open branch/PR into `functional-components`; optional cleanup of remaining lint warnings and a `Root` boundary test.
+
+## 2026-12-09 — Deployment host
+
+- **Did:** Chose the deployment host for the live app.
+- **Options considered:** GitHub Pages vs Netlify vs Vercel vs Cloudflare Pages. Criteria: SPA fallback/routing, build command and publish dir (`pnpm build` → `dist`), whether Vite `base` is needed, repo/PR integration and preview deploys, free tier, custom domain, setup effort. Reading: Vite — Deploying a Static Site; `docs/TASK.md` → Technical requirements п.5.
+- **Decision & justification:** Netlify with GitHub integration — auto Preview Deployments per PR, SPA fallback support, publishes `dist`, and no Vite `base` configuration needed.
+- **Concepts explained:** Build command vs publish directory; SPA fallback (`_redirects`/`netlify.toml`); `base` is only needed for sub-path hosts like GitHub Pages; Netlify reads `.nvmrc`/the pnpm lockfile.
+- **TODO:** Create `functional-components_<github>` branch, commit, push, open PR into `functional-components`; connect the repo on Netlify (build `pnpm build`, publish `dist`), add SPA fallback, add the live link to the PR; optional lint-warning cleanup.

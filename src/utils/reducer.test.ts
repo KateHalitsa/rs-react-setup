@@ -19,7 +19,14 @@ const initialState: SavedLocation[] = [
     status: 'idle',
   },
 ];
-
+const errorState: SavedLocation[] = [
+  {
+    ...initialState[0],
+    status: 'error',
+    error: 'Weather request failed',
+  },
+  initialState[1],
+];
 describe('reducer', () => {
   it('новый id добавляется в конец; существующий id игнорируется (список не меняется).', () => {
     const addLocation: SavedLocation = {
@@ -48,27 +55,34 @@ describe('reducer', () => {
     expect(result.length).toBe(2);
   });
 
-  it('fetch/start: у нужного id status → loading, error очищается; остальные элементы не задеты.', () => {
-    const result = locationsReducer(initialState, {
+  it('fetch/start: status → loading, предыдущая error очищается; остальные элементы не задеты.', () => {
+    const result = locationsReducer(errorState, {
       type: ACTIONS.FETCH_START,
       payload: { id: '1' },
     });
 
     expect(result[0].status).toBe('loading');
-    expect(result[0].error).toBe(undefined);
-    expect(result[1].status).toBe('idle');
+    expect(result[0].error).toBeUndefined();
+
+    expect(result[1]).toEqual(initialState[1]);
   });
-  it('fetch/success: у нужного id ставится weather, status → success, error очищается; остальные не задеты.', () => {
-    const weather = { tempC: -3, code: 0, fetchedAt: Number(new Date()) };
-    const result = locationsReducer(initialState, {
+  it('fetch/success: status → success, weather устанавливается, предыдущая error очищается; остальные элементы не задеты.', () => {
+    const weather = {
+      tempC: -3,
+      code: 0,
+      fetchedAt: Date.now(),
+    };
+
+    const result = locationsReducer(errorState, {
       type: ACTIONS.FETCH_SUCCESS,
-      payload: { id: '1', weather: weather },
+      payload: { id: '1', weather },
     });
 
-    expect(result[0].weather?.tempC).toBe(-3);
-    expect(result[0].error).toBe(undefined);
+    expect(result[0].weather).toEqual(weather);
     expect(result[0].status).toBe('success');
-    expect(result[1].weather?.tempC).toBe(undefined);
+    expect(result[0].error).toBeUndefined();
+
+    expect(result[1]).toEqual(initialState[1]);
   });
   it('fetch/error: у нужного id status → error и текст ошибки; остальные не задеты.', () => {
     const result = locationsReducer(initialState, {

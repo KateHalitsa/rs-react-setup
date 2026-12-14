@@ -4,6 +4,9 @@ import { mapLocationToSaved } from './mapLocationToSaved';
 
 describe('mapLocationToSaved', () => {
   it('преобразует Location в SavedLocation', () => {
+    const fixedDate = new Date('2026-12-13T12:00:00Z');
+    vi.setSystemTime(fixedDate);
+
     const location: Location = {
       id: 123,
       name: 'Minsk',
@@ -31,7 +34,7 @@ describe('mapLocationToSaved', () => {
       weather: {
         tempC: -3,
         code: 0,
-        fetchedAt: expect.any(Number),
+        fetchedAt: fixedDate.getTime(),
       },
       units: 'metric',
       status: 'success',

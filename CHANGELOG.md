@@ -1,1 +1,33 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-09 — Router choice
+
+- **Did:** Chose the routing library for the SPA.
+- **Options considered:** React Router (declarative vs data mode) vs TanStack Router. Criteria: the API actually needed (nested layout with `Outlet`, dynamic params, search params, navigation), data-loading model, learning cost/bundle size, and how it pairs with later state/query choices. Reading: `docs/router.md` → Getting Started / API Reference / Navigation and Outlet / Hooks; TanStack Router official docs.
+- **Decision & justification:** TanStack Router — wants to learn an alternative routing approach in React and type-safe handling of URLs, route params and search params, having used React Router before.
+- **Concepts explained:** File-based vs code-based route trees; type-safe params/search; loaders vs component-driven fetching (to explore next).
+- **TODO:** Choose file-based vs code-based route tree; set up the router with a nested layout + `Outlet`; URL schema for pagination/detail/search; unit tests; E2E scope.
+
+## 2026-12-09 — Route tree style
+
+- **Did:** Chose how routes are declared for TanStack Router.
+- **Options considered:** File-based routing with the Vite plugin (generated `routeTree.gen.ts`) vs code-based route tree. Criteria: type safety, boilerplate, discoverability/scalability, build/generator impact on CI and tests, how it supports the learning goal (type-safe URLs/params/search) and nested layouts. Reading: TanStack Router docs → Quick Start, File-Based Routing vs Code-Based Routing, Type Safety, Search Params.
+- **Decision & justification:** File-based routing with the Vite plugin — wants to learn automatic generation of a typed route tree, type-safe URLs/params, and convenient nested routes/layout components.
+- **Concepts explained:** The plugin generating `routeTree.gen.ts`; route files exporting the route object; root route + `Outlet`; `RouterProvider`.
+- **TODO:** Install router + Vite plugin, create the root layout + index/about + notFound, wire `RouterProvider`; then decide the URL schema for pagination/detail/search.
+
+## 2026-12-09 — Router skeleton
+
+- **Did:** Installed `@tanstack/react-router` + `@tanstack/router-plugin`, wired the plugin in `vite.config.ts`, created `src/routes/__root.tsx` (nav links + `Outlet` + `notFoundComponent`), `src/routes/index.tsx` placeholder, `src/routes/about.tsx` (author + React course link), `src/router.ts` (`createRouter` + `Register` types), switched `src/main.tsx` to `RouterProvider`. After review: removed unused React import in `__root.tsx`, added "Back to Home" link on the 404 page.
+- **Options considered:** Follows the logged file-based routing choice; route file layout was driven by it.
+- **Decision & justification:** File-based routing (see previous entry) — no additional decision at this step.
+- **Concepts explained:** `Outlet` for nested rendering, `notFoundComponent` for unknown routes, `Register` module augmentation for type-safe links, generated `routeTree.gen.ts`.
+- **TODO:** Add `src/routeTree.gen.ts` to `ignorePatterns` in `.oxfmtrc.json` and `.oxlintrc.json` and to `coverage.exclude` (format still fails on it); replace the old `App`/`App.test.tsx` with routing tests later.
+
+## 2026-12-09 — URL schema
+
+- **Did:** Chose how pagination, search and the selected character are represented in the URL.
+- **Options considered:** A — page/search as search params + detail as a nested route param (`/characters?page=2&search=rick`, `/characters/$characterId?page=2&search=rick`); B — page and detail as path params + search as query (`/characters/page/$page?search=rick`, `/characters/page/$page/$characterId?search=rick`); C — everything in query (`/?page=2&search=rick&character=1`, conflicts with Feature 4 route-param/Outlet requirement). Criteria: shareable/bookmarkable links, back/forward behavior, URL always matching visible state, clarity and unambiguity of paths, nesting under `Outlet`, type-safe params/search in TanStack, unknown path/id behavior. Reading: `docs/router.md` → Basic Routing (URL values), Hooks (`useSearchParams`, `useParams`); TanStack Router docs → Search Params (`validateSearch`), Path Params, Nested Routes / Outlet, `Link` with `search`/`params`.
+- **Decision & justification:** A — separates list state (page and search) from the selected character while keeping URLs clear.
+- **Concepts explained:** Search params via `validateSearch` vs path params; detail as child route rendered through the list route's `Outlet`; keeping `page` in the URL (including `?page=1`).
+- **TODO:** Build `/characters` (list + `Outlet` + pagination/search) and `/characters/$characterId`; decide data fetching (loaders vs component-level) before fetching; E2E scope later.

@@ -31,3 +31,11 @@
 - **Decision & justification:** A — separates list state (page and search) from the selected character while keeping URLs clear.
 - **Concepts explained:** Search params via `validateSearch` vs path params; detail as child route rendered through the list route's `Outlet`; keeping `page` in the URL (including `?page=1`).
 - **TODO:** Build `/characters` (list + `Outlet` + pagination/search) and `/characters/$characterId`; decide data fetching (loaders vs component-level) before fetching; E2E scope later.
+
+## 2026-12-09 — Data loading, API and `/` route
+
+- **Did:** Chose how route data is fetched, which API to use, and what `/` does.
+- **Options considered:** TanStack Router route loaders (`validateSearch` + `loaderDeps` + `loader`, `pendingComponent` / `errorComponent`, `useLoaderData`) vs component-level fetching (typed API module + `useEffect`/custom hook or a query library). Criteria: where loading/error state lives, how URL params/search trigger reloads, when the loading indicator shows, testability with mocked network, fit with TanStack Router type safety. Reading: TanStack Router docs → Data Loading (loaders, `loaderDeps`, `pendingComponent`, `errorComponent`, `useLoaderData`), Search Params (`validateSearch`); `docs/router.md`.
+- **Decision & justification:** Declined by student — chose TanStack Router route loaders but gave no reason; justification still owed. Also: `/` redirects to `/characters` (list); API is Disney API (`https://api.disneyapi.dev/character`, docs https://disneyapi.dev/docs/).
+- **Concepts explained:** Loader flow (`validateSearch` → `loaderDeps` → `loader` → `useLoaderData`), pending/error/not-found components; Disney API response shape (`info.totalPages`, `data`, `name` filter, CORS `*`, missing id returns HTTP 200 with `data: []`, non-numeric id returns unrelated data, `info.count` is per-page count, `nextPage`/`previousPage` unreliable).
+- **TODO:** API module + types; list route with loader, pagination and URL-synced search; detail child route via `Outlet` with loading indicator and close control; unit test strategy; E2E scope.

@@ -1,13 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/')({
-  component: RouteComponent,
+  beforeLoad: () => {
+    throw redirect({
+      to: '/characters',
+      search: {
+        page: 1,
+      },
+    });
+  },
 });
-
-function RouteComponent() {
-  return (
-    <section>
-      <h1>Home</h1>
-    </section>
-  );
-}

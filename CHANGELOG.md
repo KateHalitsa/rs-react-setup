@@ -39,3 +39,19 @@
 - **Decision & justification:** Declined by student — chose TanStack Router route loaders but gave no reason; justification still owed. Also: `/` redirects to `/characters` (list); API is Disney API (`https://api.disneyapi.dev/character`, docs https://disneyapi.dev/docs/).
 - **Concepts explained:** Loader flow (`validateSearch` → `loaderDeps` → `loader` → `useLoaderData`), pending/error/not-found components; Disney API response shape (`info.totalPages`, `data`, `name` filter, CORS `*`, missing id returns HTTP 200 with `data: []`, non-numeric id returns unrelated data, `info.count` is per-page count, `nextPage`/`previousPage` unreliable).
 - **TODO:** API module + types; list route with loader, pagination and URL-synced search; detail child route via `Outlet` with loading indicator and close control; unit test strategy; E2E scope.
+
+## 2026-12-09 — Unit testing strategy
+
+- **Did:** Chose the Vitest + RTL testing approach for Feature 8.
+- **Options considered:** A1 router-integration tests (`RouterProvider` + `createRouter` with `createMemoryHistory`, mocked `fetch`) vs A2 isolated component/API unit tests (props/callbacks + mocked `fetch`) vs A3 hybrid (A2 for pure components and API module + A1 for key routes). Criteria: what Feature 8 requires (routing, pagination, detail, mocked network, coverage thresholds), confidence vs speed, duplication with E2E, mock complexity, resilience to refactoring. Reading: `docs/README.md` → Vitest/RTL; TanStack Router docs → Testing; Vitest (`vi.stubGlobal`/`vi.mock`), RTL role queries.
+- **Decision & justification:** A3 hybrid — combines fast isolated feedback with confidence in routing integration without relying on E2E for every behavior.
+- **Concepts explained:** Creating an isolated router per test with `createMemoryHistory`; mocking `fetch` with `vi.stubGlobal`; role-based queries and `userEvent`; how component vs router tests divide coverage.
+- **TODO:** Test helpers/fixtures; API tests; component tests; router integration tests; remove old `App` placeholder/test; keep coverage ≥ thresholds.
+
+## 2026-12-09 — E2E scope & structure
+
+- **Did:** Chose Playwright E2E scope, structure, server and API strategy.
+- **Options considered:** Journeys (pagination, open/close detail, search, 404, plus deep links and reload); organization (page-object helpers in `e2e/pages/` vs inline selectors); server (`webServer` with `pnpm build && pnpm preview` vs manual server); network (real API vs `page.route()` stubs); locators (role-based); shared fixtures/helpers. Criteria: readability/maintainability, duplication, user-visible behavior via role-based locators, determinism, CI integration. Reading: Playwright docs → Locators, Page Object Models, `webServer`; `docs/README.md` → Playwright.
+- **Decision & justification:** Page Object Model in `e2e/pages/` + separate specs; scenarios: pagination, open/close detail, search, 404, deep links and reload; `webServer` running `pnpm build && pnpm preview`; deterministic stubs via `page.route()` with fixtures; role-based locators (`getByRole`, `getByLabel`, `getByText`); shared navigation/API fixtures/helpers.
+- **Concepts explained:** Page objects and shared fixtures; network stubbing with `page.route()`; role-based locators; production-preview `webServer` in Playwright config (already present in `playwright.config.ts`).
+- **TODO:** Write E2E helpers/fixtures and specs in `e2e/`; replace starter `example.spec.ts`; run `pnpm e2e` headless.

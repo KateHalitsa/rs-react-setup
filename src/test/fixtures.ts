@@ -1,0 +1,36 @@
+export const charactersPage1Fixture = {
+  info: {
+    count: 2,
+    totalPages: 2,
+    previousPage: null,
+    nextPage: 'https://api.disneyapi.dev/character?page=2',
+  },
+  data: [
+    {
+      _id: 1,
+      name: 'Mickey Mouse',
+      imageUrl: 'https://example.com/mickey.jpg',
+      films: ['Fantasia'],
+      shortFilms: [],
+      tvShows: [],
+      videoGames: [],
+      parkAttractions: [],
+      allies: [],
+      enemies: [],
+      url: 'https://api.disneyapi.dev/character/1',
+    },
+    {
+      _id: 2,
+      name: 'Tinker Bell',
+      imageUrl: 'https://example.com/tinkerbell.jpg',
+      films: ['Fantasia'],
+      shortFilms: [],
+      tvShows: [],
+      videoGames: [],
+      parkAttractions: [],
+      allies: [],
+      enemies: [],
+      url: 'https://api.disneyapi.dev/character/2',
+    },
+  ],
+};

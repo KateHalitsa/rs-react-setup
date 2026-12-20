@@ -7,7 +7,7 @@ describe('fetchCharacters', () => {
     mockFetch.mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => charactersPage1Fixture,
+      json: () => charactersPage1Fixture,
     });
     await fetchCharacters({ page: 1, search: 'Mickey' });
 
@@ -21,16 +21,16 @@ describe('fetchCharacters', () => {
     mockFetch.mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => charactersPage1Fixture,
+      json: () => charactersPage1Fixture,
     });
     const result = await fetchCharacters({ page: 1, search: 'Mickey' });
-    expect(result.characters[0].id).toBe(charactersPage1Fixture.data[0]._id);
+    expect(result.characters[0].id).toBe(1);
   });
   it('Правильно возвращает totalPages', async () => {
     mockFetch.mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => charactersPage1Fixture,
+      json: () => charactersPage1Fixture,
     });
     const result = await fetchCharacters({ page: 1, search: 'Mickey' });
     expect(result.totalPages).toBe(charactersPage1Fixture.info.totalPages);
@@ -39,7 +39,7 @@ describe('fetchCharacters', () => {
     mockFetch.mockResolvedValue({
       ok: false,
       status: 500,
-      json: async () => ({}),
+      json: () => ({}),
     });
     await expect(fetchCharacters({ page: 1, search: 'Mickey' })).rejects.toThrow(
       'Failed to fetch characters: 500',
@@ -51,7 +51,7 @@ describe('fetchCharacter', () => {
     mockFetch.mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => ({
+      json: () => ({
         info: {
           count: 1,
           totalPages: 1,
@@ -62,21 +62,21 @@ describe('fetchCharacter', () => {
       }),
     });
     const result = await fetchCharacter(1);
-    expect(result?.id).toBe(charactersPage1Fixture.data[1]._id);
+    expect(result?.id).toBe(2);
   });
   it('Выбрасывает ошибку при !response.ok', async () => {
     mockFetch.mockResolvedValue({
       ok: false,
       status: 500,
-      json: async () => ({}),
+      json: () => ({}),
     });
     await expect(fetchCharacter(1)).rejects.toThrow('Failed to fetch character: 500');
   });
   it('Возвращает null, если API вернул data: []', async () => {
     mockFetch.mockResolvedValue({
-      ok: false,
+      ok: true,
       status: 200,
-      json: async () => ({
+      json: () => ({
         info: {
           count: 0,
           totalPages: 0,

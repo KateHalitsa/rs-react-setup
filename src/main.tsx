@@ -16,7 +16,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from '@tanstack/react-router';
 import { router } from './router';
-
+import './style.css';
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');

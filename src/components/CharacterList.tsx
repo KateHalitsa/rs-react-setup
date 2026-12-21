@@ -8,7 +8,7 @@ interface CharacterListProps {
 
 export function CharacterList({ characters, page, search }: CharacterListProps) {
   return (
-    <div>
+    <div className="characters-grid">
       {characters.map((character) => (
         <Link
           key={character.id}

@@ -32,7 +32,7 @@ function CharacterDetail() {
   const search = Route.useSearch();
 
   return (
-    <section>
+    <section className="character-details">
       <h2>Character details</h2>
       <p>ID: {characterId}</p>
       <h3>{character.name}</h3>

@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { createFileRoute, Outlet, redirect, useMatch } from '@tanstack/react-router';
 import { fetchCharacters } from '../api/fetch';
 import { SearchField } from '../components/SearchField';
 import { CharacterList } from '../components/CharacterList';
@@ -40,6 +40,10 @@ export const Route = createFileRoute('/characters')({
 
 function CharactersPage() {
   const { characters, totalPages } = Route.useLoaderData();
+  const characterDetailMatch = useMatch({
+    from: '/characters/$characterId',
+    shouldThrow: false,
+  });
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const handleSearchChange = (value: string) => {
@@ -65,13 +69,15 @@ function CharactersPage() {
   return (
     <>
       <SearchField search={search.search ?? ''} onSearchChange={handleSearchChange} />
-      {characters.length === 0 ? (
-        <p>No characters found</p>
-      ) : (
-        <CharacterList characters={characters} page={search.page} search={search.search} />
-      )}{' '}
+      <div className={`content-layout ${characterDetailMatch ? 'has-details' : ''}`}>
+        {characters.length === 0 ? (
+          <p>No characters found</p>
+        ) : (
+          <CharacterList characters={characters} page={search.page} search={search.search} />
+        )}{' '}
+        <Outlet />
+      </div>
       <Pagination page={search.page} totalPages={totalPages} onPageChange={handlePageChange} />
-      <Outlet />
     </>
   );
 }

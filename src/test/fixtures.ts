@@ -5,7 +5,7 @@ export const charactersPage1Fixture = {
     count: 2,
     totalPages: 2,
     previousPage: null,
-    nextPage: 'https://api.disneyapi.dev/character?page=1',
+    nextPage: 'https://api.disneyapi.dev/character?page=2',
   },
   data: [
     {
@@ -41,7 +41,7 @@ export const charactersPage2Fixture = {
     count: 2,
     totalPages: 2,
     previousPage: 'https://api.disneyapi.dev/character?page=1',
-    nextPage: 'https://api.disneyapi.dev/character?page=2',
+    nextPage: null,
   },
   data: [
     {
@@ -101,3 +101,32 @@ export const charactersFixture: Character[] = [
     url: 'https://api.disneyapi.dev/character/2',
   },
 ];
+
+export const characterDetailFixture = {
+  info: {
+    count: 1,
+    totalPages: 1,
+    previousPage: null,
+    nextPage: 'https://api.disneyapi.dev/character?page=1',
+  },
+  data: {
+    _id: 1,
+    name: 'Mickey Mouse',
+    imageUrl: 'https://example.com/mickey.jpg',
+    films: ['Fantasia'],
+    shortFilms: [],
+    tvShows: [],
+    videoGames: [],
+    parkAttractions: [],
+    allies: [],
+    enemies: [],
+    url: 'https://api.disneyapi.dev/character/1',
+  },
+};
+export const characterNotFoundFixture = {
+  info: {
+    count: 0,
+    totalPages: 0,
+  },
+  data: [],
+};

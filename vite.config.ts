@@ -48,7 +48,7 @@ export default defineConfig({
         'src/vite-env.d.ts',
         '**/*.config.*',
         '**/*.test.{ts,tsx}',
-        ' src/routeTree.gen.ts',
+        'src/routeTree.gen.ts',
       ],
     },
   },

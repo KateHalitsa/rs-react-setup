@@ -10,3 +10,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllMocks();
 });
+Object.defineProperty(window, 'scrollTo', {
+  configurable: true,
+  value: () => {},
+});

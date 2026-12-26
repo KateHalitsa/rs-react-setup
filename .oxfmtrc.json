@@ -12,6 +12,7 @@
     ".agents",
     ".claude",
     ".codex",
-    ".cursor"
+    ".cursor",
+    "src/routeTree.gen.ts"
   ]
 }

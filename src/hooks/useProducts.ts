@@ -24,6 +24,36 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'An unexpected error occurred';
 }
 
+async function runProductsRequest(
+  signal: AbortSignal,
+  setProducts: (products: Product[]) => void,
+  setIsLoading: (loading: boolean) => void,
+  setError: (error: string | null) => void,
+): Promise<void> {
+  if (signal.aborted) {
+    return;
+  }
+
+  setIsLoading(true);
+  setError(null);
+
+  try {
+    const data = await fetchProducts(signal);
+
+    if (!signal.aborted) {
+      setProducts(data);
+    }
+  } catch (err) {
+    if (!signal.aborted) {
+      setError(getErrorMessage(err));
+    }
+  } finally {
+    if (!signal.aborted) {
+      setIsLoading(false);
+    }
+  }
+}
+
 export function useProducts(): UseProductsResult {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -31,62 +61,28 @@ export function useProducts(): UseProductsResult {
 
   const controllerRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    controllerRef.current = controller;
-
-    void fetchProducts(controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setProducts(data);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(getErrorMessage(err));
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      controller.abort();
-
-      if (controllerRef.current === controller) {
-        controllerRef.current = null;
-      }
-    };
-  }, []);
-
-  const refetch = useCallback(() => {
+  const loadProducts = useCallback(() => {
     controllerRef.current?.abort();
 
     const controller = new AbortController();
     controllerRef.current = controller;
 
-    setIsLoading(true);
-    setError(null);
-
-    void fetchProducts(controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setProducts(data);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(getErrorMessage(err));
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
+    void runProductsRequest(controller.signal, setProducts, setIsLoading, setError);
   }, []);
 
-  return { products, isLoading, error, refetch };
+  useEffect(() => {
+    loadProducts();
+
+    return () => {
+      controllerRef.current?.abort();
+      controllerRef.current = null;
+    };
+  }, [loadProducts]);
+
+  return {
+    products,
+    isLoading,
+    error,
+    refetch: loadProducts,
+  };
 }

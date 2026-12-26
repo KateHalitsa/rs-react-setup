@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useProducts } from '../hooks/useProducts';
 import { useCartStore } from '../store/cartStore';
-import { ProductCartCard } from '../components/ProductCartCard';
-import { selectTotalPrice, selectTotalQuantity } from '../store/cartSelectors';
+import { useCartSummary } from '../store/useCartSummary';
+import { CartContent } from '../components/cartContent';
 
 export const Route = createFileRoute('/cart')({
   component: CartPage,
@@ -11,38 +11,30 @@ export const Route = createFileRoute('/cart')({
 function CartPage() {
   const { products, isLoading, error, refetch } = useProducts();
   const items = useCartStore((state) => state.items);
-
-  const cartProducts = items.flatMap((item) => {
-    const product = products.find((p) => p.id === item.productId);
-
-    return product ? [{ ...item, product }] : [];
-  });
-  if (isLoading) {
-    return <output>Loading products...</output>;
-  }
-
-  if (cartProducts.length === 0) {
-    return <output>No products found in a cart.</output>;
-  }
-
-  if (error) {
-    return (
-      <div role="alert">
-        <p>{error}</p>
-        <button onClick={refetch}>Try again</button>
-      </div>
-    );
-  }
+  const { itemCount, totalQuantity, totalPrice } = useCartSummary(products);
 
   return (
-    <div>
-      {cartProducts.map((product) => (
-        <ProductCartCard key={product.productId} product={product.product} />
-      ))}
-      <div className="results">
-        <p>Total quantity: {selectTotalQuantity(cartProducts)}</p>
-        <p>Total Price: {selectTotalPrice(cartProducts, products).toFixed(2)}$</p>
-      </div>
-    </div>
+    <section>
+      <h1>Your cart</h1>
+
+      {items.length === 0 ? (
+        <output>Your cart is empty.</output>
+      ) : isLoading ? (
+        <output>Loading cart...</output>
+      ) : error ? (
+        <div role="alert">
+          <p>{error}</p>
+          <button onClick={refetch}>Try again</button>
+        </div>
+      ) : (
+        <CartContent
+          products={products}
+          items={items}
+          itemCount={itemCount}
+          totalQuantity={totalQuantity}
+          totalPrice={totalPrice}
+        />
+      )}
+    </section>
   );
 }

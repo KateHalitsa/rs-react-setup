@@ -1,26 +1,48 @@
-import { useCartStore } from '../store/cartStore';
 import type { Product } from '../types/types';
-type Props = { product: Product };
-export function ProductCartCard({ product }: Props) {
-  const increaseItem = useCartStore((state) => state.increaseQuantity);
-  const decreaseItem = useCartStore((state) => state.decreaseQuantity);
+import { useCartStore } from '../store/cartStore';
 
-  const quantity = useCartStore(
-    (state) => state.items.find((item) => item.productId === product.id)?.quantity ?? 0,
-  );
+type ProductCartCardProps = {
+  product: Product;
+  quantity: number;
+};
+
+export function ProductCartCard({ product, quantity }: ProductCartCardProps) {
+  const increaseQuantity = useCartStore((state) => state.increaseQuantity);
+  const decreaseQuantity = useCartStore((state) => state.decreaseQuantity);
+  const removeItem = useCartStore((state) => state.removeItem);
+
   return (
-    <>
-      <div>
-        <img src={product.image} alt={product.title}></img>
-        <p>{product.title}</p>
-        <p>{product.price}</p>
-        <div className="cart-controls">
-          <button onClick={() => decreaseItem(product.id)}>-</button>
-          <p> {quantity}</p>
+    <article aria-labelledby={`cart-product-${product.id}`}>
+      <img src={product.image} alt={product.title} />
 
-          <button onClick={() => increaseItem(product.id)}>+</button>
-        </div>
-      </div>
-    </>
+      <h2 id={`cart-product-${product.id}`}>{product.title}</h2>
+
+      <p>Price: ${product.price.toFixed(2)}</p>
+
+      <p>Quantity: {quantity}</p>
+
+      <button
+        aria-label={`Decrease quantity of ${product.title}`}
+        onClick={() => decreaseQuantity(product.id)}
+      >
+        -
+      </button>
+
+      <button
+        aria-label={`Increase quantity of ${product.title}`}
+        onClick={() => increaseQuantity(product.id)}
+      >
+        +
+      </button>
+
+      <button
+        aria-label={`Remove ${product.title} from cart`}
+        onClick={() => removeItem(product.id)}
+      >
+        Remove
+      </button>
+
+      <p>Subtotal: ${(product.price * quantity).toFixed(2)}</p>
+    </article>
   );
 }

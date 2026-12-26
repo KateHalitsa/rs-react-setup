@@ -6,7 +6,7 @@ export function useCartSummary(products: Product[]) {
   const items = useCartStore((state) => state.items);
 
   return {
-    positionCount: selectPositionCount(items),
+    itemCount: selectPositionCount(items),
     totalQuantity: selectTotalQuantity(items),
     totalPrice: selectTotalPrice(items, products),
   };

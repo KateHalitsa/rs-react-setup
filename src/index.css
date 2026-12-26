@@ -111,3 +111,15 @@ h2 {
 p {
   margin: 0;
 }
+.cart-summary {
+  position: sticky;
+  top: 1rem;
+  z-index: 10;
+  width: min(100%, 20rem);
+  margin: 1rem 1rem 1rem auto;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: var(--card-background);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Link, Outlet, createRootRoute } from '@tanstack/react-router';
 import { useTheme } from '../context/ThemeContext';
+import { CartSummary } from '../components/CartSummary';
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -24,7 +25,7 @@ function RootComponent() {
           {theme}
         </button>
       </header>
-
+      <CartSummary />
       <main>
         <Outlet />
       </main>

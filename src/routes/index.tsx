@@ -28,9 +28,12 @@ function CatalogPage() {
 
   return (
     <div>
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
+      <h1>Products</h1>
+      <div className="products-grid">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
     </div>
   );
 }

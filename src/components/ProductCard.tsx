@@ -1,28 +1,30 @@
-import { useCartStore } from '../store/cartStore';
 import type { Product } from '../types/types';
-type Props = { product: Product };
-export function ProductCard({ product }: Props) {
+import { useCartStore } from '../store/cartStore';
+
+type ProductCardProps = {
+  product: Product;
+};
+
+export function ProductCard({ product }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
 
   const quantity = useCartStore(
     (state) => state.items.find((item) => item.productId === product.id)?.quantity ?? 0,
   );
-  return (
-    <>
-      <div>
-        <img src={product.image} alt={product.title}></img>
-        <p>
-          {product.title}
-          <span>{product.rating?.rate}</span>
-        </p>
-        <p>{product.price}</p>
-        <p>{product.description}</p>
-        <div className="cart-add">
-          <p>In cart: {quantity}</p>
 
-          <button onClick={() => addItem(product.id)}>Add to cart</button>
-        </div>
-      </div>
-    </>
+  return (
+    <article aria-labelledby={`product-${product.id}`}>
+      <img src={product.image} alt={product.title} />
+
+      <h2 id={`product-${product.id}`}>{product.title}</h2>
+
+      <p>${product.price.toFixed(2)}</p>
+
+      <p>In cart: {quantity}</p>
+
+      <button aria-label={`Add ${product.title} to cart`} onClick={() => addItem(product.id)}>
+        Add to cart
+      </button>
+    </article>
   );
 }

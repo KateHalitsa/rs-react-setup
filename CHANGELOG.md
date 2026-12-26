@@ -71,3 +71,19 @@
 - **Decision & justification:** Not a decision point — implementation of logged decisions.
 - **Concepts explained:** File-based routes and generated `routeTree.gen.ts`, router registration via `declare module`, SPA navigation with `<Link>`.
 - **TODO:** Replace placeholder pages; theme context; cart store; catalog and cart pages; tests; clean up unused `App.tsx`/`App.test.tsx`.
+
+## 2026-12-26 — Implementation: theme context
+
+- **Did:** Implemented `ThemeContext`/`ThemeProvider`: `theme` state (`'light' | 'dark'`, initial `light`, no persistence), `toggleTheme`; null-default typed context and `useTheme` throwing outside the provider; value memoized with `useMemo` and `toggleTheme` stabilized with `useCallback`; applies `document.documentElement.dataset.theme = theme` in `useEffect`; wrapped `RouterProvider` in `ThemeProvider`; added theme toggle button to the root header; updated CSS with full light/dark variable sets under `:root` and `:root[data-theme='dark']`, removed the starter `prefers-color-scheme` media query.
+- **Options considered:** Not a decision point — implements logged theme decision (Context, `light` default, no persistence).
+- **Decision & justification:** Not a decision point — implementation of logged decisions. Student explained: `useCallback`/`useMemo` keep references stable between renders; DOM change belongs in `useEffect` as a side effect; theme survives navigation via shared provider and resets to `light` on reload as decided.
+- **Concepts explained:** Context value memoization, `useEffect` for theme attribute, provider placement above the router.
+- **TODO:** Toggle button `aria-label` uses current theme instead of the target/action (says "Switch to light theme" in light mode) — fix; remove leftover unused CSS classes from the earlier task.
+
+## 2026-12-26 — Implementation: cart store & selectors
+
+- **Did:** Added `Product` and `CartItem` types (`CartItem = { productId, quantity }`); Zustand cart store with `persist` (`name: 'cart-storage'`, `createJSONStorage(() => localStorage)`, `partialize` persisting only `items`); immutable actions `addItem`, `removeItem`, `increaseQuantity`, `decreaseQuantity`; selectors for distinct positions, total quantity and total price (items + `products`); `useCartSummary(products)` hook combining them.
+- **Options considered:** What `decreaseQuantity` does at quantity 1 (remove position vs clamp at 1); meaning of item count vs total quantity; how total price gets product prices since the store holds only ids and quantities.
+- **Decision & justification:** At quantity 1, `decreaseQuantity` removes the position — matches familiar cart behavior, decreasing to zero means the item is absent. Item count = number of distinct product positions; total quantity = sum of units. `selectTotalPrice` gets prices from `products` (loaded by `useProducts`), not from the Zustand store.
+- **Concepts explained:** `persist` + `partialize` + hydration, immutable state updates, pure selectors, `useShallow` for selecting multiple values.
+- **TODO:** Run `pnpm format` on the new store/types files; implement `useProducts` hook and catalog page.

@@ -16,7 +16,11 @@ function RootComponent() {
           <Link to="/">Catalog</Link>
           <Link to="/cart">Cart</Link>
         </nav>
-        <button className="theme-btn" onClick={toggleTheme} aria-label={`Switch to ${theme} theme`}>
+        <button
+          className="theme-btn"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+        >
           {theme}
         </button>
       </header>

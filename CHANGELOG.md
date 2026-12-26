@@ -87,3 +87,11 @@
 - **Decision & justification:** At quantity 1, `decreaseQuantity` removes the position — matches familiar cart behavior, decreasing to zero means the item is absent. Item count = number of distinct product positions; total quantity = sum of units. `selectTotalPrice` gets prices from `products` (loaded by `useProducts`), not from the Zustand store.
 - **Concepts explained:** `persist` + `partialize` + hydration, immutable state updates, pure selectors, `useShallow` for selecting multiple values.
 - **TODO:** Run `pnpm format` on the new store/types files; implement `useProducts` hook and catalog page.
+
+## 2026-12-26 — Products loading: local hook per page
+
+- **Did:** Implemented `useProducts` (fetch FakeStore API, `AbortController` cleanup, `isLoading`/`error`/`refetch`) and first versions of the catalog (`/`), cart page (`/cart`) and product cards. Decided to call the hook locally on each page that needs products.
+- **Options considered:** Local `useProducts()` per page vs sharing product data through Context or a module-level cache (route loader was already rejected in the earlier hook-vs-loader decision). Criteria: simplicity, keeping server state (products) separate from client state (cart in Zustand), no extra Context/cache, easy replacement by TanStack Query in Task 4.
+- **Decision & justification:** Local `useProducts` on each page needing products — simple implementation without extra Context or shared cache, preserves separation of server state (products) and client state (cart in Zustand); in Task 4 loading/caching will be handled by TanStack Query.
+- **Concepts explained:** Local hook instances and duplicate requests, `AbortController` and StrictMode cleanup, loading/error/empty states.
+- **TODO:** Fix lint/a11y errors (missing `alt`, `role="status"` vs `<output>`, useless fragments, hook deps/line count), formatting; cart page totals should use `items`/`useCartSummary`, show item count and explicit remove; implement Feature 4 cart summary/flyout in the root layout; then unit and E2E tests.

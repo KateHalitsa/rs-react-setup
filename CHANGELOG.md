@@ -63,3 +63,11 @@
 - **Decision & justification:** A. Component hook — separates server data loading from routing and lets the product-loading logic be reused across different components.
 - **Concepts explained:** Component hook vs route loader trade-offs; hook isolation from routing; reuse in catalog and cart.
 - **TODO:** Build slices step by step (router + theme, store, catalog, cart, unit/integration tests, E2E, deploy).
+
+## 2026-12-25 — Implementation: routing skeleton
+
+- **Did:** Installed `zustand`, `@tanstack/react-router` and `@tanstack/router-plugin`; configured the TanStack Router Vite plugin; added file-based routes `__root.tsx` (header with links `/` and `/cart`, `<Outlet />`), `index.tsx`, `cart.tsx`; switched `main.tsx` to `RouterProvider`. Verified `pnpm lint`, `tsc -b --noEmit` and `pnpm test` pass.
+- **Options considered:** Not a decision point — implements the already-logged router decision (TanStack Router, catalog `/` and cart `/cart`).
+- **Decision & justification:** Not a decision point — implementation of logged decisions.
+- **Concepts explained:** File-based routes and generated `routeTree.gen.ts`, router registration via `declare module`, SPA navigation with `<Link>`.
+- **TODO:** Replace placeholder pages; theme context; cart store; catalog and cart pages; tests; clean up unused `App.tsx`/`App.test.tsx`.

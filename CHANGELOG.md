@@ -127,3 +127,11 @@
 - **Decision & justification:** Not a decision point — implementation of logged decisions.
 - **Concepts explained:** Component render-counter test verifying selective subscriptions; `vi.mock` of hooks; memory history router in tests; `vi.stubGlobal('fetch')`; integration test scoping without duplicating E2E.
 - **TODO:** Run `pnpm format` (7 test files), clear remaining oxlint warnings (long test functions, regex `u` flag), fix undefined CSS vars `--border-color`/`--card-background` in `.cart-summary`, optionally silence jsdom `scrollTo` noise; then Playwright E2E (POM/fixtures/route mocking), full checks, deploy/PR.
+
+## 2026-12-26 — E2E tests (Playwright)
+
+- **Did:** Replaced `e2e/example.spec.ts` with `e2e/cart.spec.ts` (8 tests); added fixtures `e2e/fixtures/products.ts` (3 products with data-URI images), helper `e2e/helpers/mockProductsApi.ts` (`page.route` stubbing `https://fakestoreapi.com/products`), lightweight POM in `e2e/pages/` (`AppPage`, `CatalogPage`, `CartPage`). Scenarios: catalog renders products + add to cart updates summary/totals; totals for multiple products/quantities; increase/decrease/remove; decrease from 1 removes; direct `/cart` shows empty cart; cart persists across navigation and reload; theme toggle default light → dark, persists across navigation, resets to light after reload. `pnpm e2e`: 8 passed; formatting clean; lint 0 errors (warnings remain: test function lengths and regex `u` flags).
+- **Options considered:** Not a decision point — implements the logged E2E scope/structure/network/isolation decisions.
+- **Decision & justification:** Not a decision point — implementation of logged decisions.
+- **Concepts explained:** Playwright page objects returning role-based locators, `page.route` mocking with fixtures, per-test browser context isolation, persistence checks across reload, theme attribute assertions on `<html>`.
+- **TODO:** Fix remaining oxlint warnings (split long test callbacks, add `u` flag to regexes in tests/e2e POM); minor POM cleanup (avoid recreating page object in `inCartText`, reuse `catalogLink`/`cartLink`/`themeButton` locators); final checks (`lint`, `format`, `test`, `coverage`, `e2e`, `build`, `verify:harness`); deploy with SPA fallback for `/cart` and open PR into `state-management`.

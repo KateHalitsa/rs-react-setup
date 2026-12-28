@@ -111,3 +111,19 @@
 - **Decision & justification:** Component test with a render counter subscribed to one product's quantity via selector (adding another product must not re-render it); reset store with `useCartStore.setState({ items: [] })` (merge, actions preserved) and `localStorage.clear()` in `beforeEach`; separate `rehydrate()` test for persistence.
 - **Concepts explained:** Selective subscriptions via Zustand selectors, merge vs replace in `setState`, persist storage format and `rehydrate()`, component render counting.
 - **TODO:** Fix remaining lint warnings (`no-shadow` and `max-lines-per-function` in `cart.tsx`), run `pnpm format`, fix undefined CSS variables (`--border-color`, `--card-background`); implement unit tests in batches (store/selectors/context, then components/partial updates/integration), then E2E.
+
+## 2026-12-26 — Unit tests batch 1: store, selectors, theme context
+
+- **Did:** Added `src/tests/cartStore.test.ts` (add/increase/decrease/remove actions, unknown ids, persisted `cart-storage` shape with `items` only, `rehydrate()` test, isolation in `beforeEach`), `cartSelectors.test.ts`, `useCartSummary.test.ts` (`renderHook` + `act`), `ThemeContext.test.tsx` (default `light`, toggle + `data-theme` attribute, `useTheme` outside provider throws); extracted `CartContent` from the cart page; formatted code. Result: 22 tests pass, 1 fails (error-message mismatch in ThemeContext test), `tsc` fails on import casing (`cartContent` vs `CartContent.tsx`), lint has only test-length warnings.
+- **Options considered:** Not a decision point — implements logged S3 and test-isolation decisions.
+- **Decision & justification:** Not a decision point — implementation of logged decisions.
+- **Concepts explained:** Testing Zustand actions/persistence directly, persisted JSON shape `{ state, version }`, `persist.rehydrate()`, `renderHook`/`act`, `userEvent`, cleaning up RTL and theme attribute.
+- **TODO:** Fix failing ThemeContext test message mismatch, import casing in `cart.tsx`, undefined CSS variables; split long test callbacks to clear lint warnings; batch 2 tests (components, render-counter partial-updates test, `CartSummary`, `useProducts`, router integration).
+
+## 2026-12-26 — Unit tests batch 2: components, partial updates, integration
+
+- **Did:** Added `ProductCard.test.tsx`, `ProductCartCard.test.tsx`, `CartSummary.test.tsx` (mocked `useProducts` + memory router), `useProducts.test.tsx` (mocked `fetch`: success, HTTP error, network error, refetch), `cartStore.rerender.test.tsx` (component probes with render counters subscribed via selectors), `app.integration.test.tsx` (full app through `createMemoryHistory` + `RouterProvider` + `ThemeProvider`: add → summary → `/cart` → increase → remove → theme toggle; rehydrate from `localStorage` → render app) and `setupTests.tsx` helper. Fixed ThemeContext test message and import casing.
+- **Options considered:** Not a decision point — implements logged S3 strategy and test-isolation/re-render decisions.
+- **Decision & justification:** Not a decision point — implementation of logged decisions.
+- **Concepts explained:** Component render-counter test verifying selective subscriptions; `vi.mock` of hooks; memory history router in tests; `vi.stubGlobal('fetch')`; integration test scoping without duplicating E2E.
+- **TODO:** Run `pnpm format` (7 test files), clear remaining oxlint warnings (long test functions, regex `u` flag), fix undefined CSS vars `--border-color`/`--card-background` in `.cart-summary`, optionally silence jsdom `scrollTo` noise; then Playwright E2E (POM/fixtures/route mocking), full checks, deploy/PR.

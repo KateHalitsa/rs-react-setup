@@ -19,22 +19,21 @@ export function ProductCartCard({ product, quantity }: ProductCartCardProps) {
 
       <p>Price: ${product.price.toFixed(2)}</p>
 
-      <p>Quantity: {quantity}</p>
-
-      <button
-        aria-label={`Decrease quantity of ${product.title}`}
-        onClick={() => decreaseQuantity(product.id)}
-      >
-        -
-      </button>
-
-      <button
-        aria-label={`Increase quantity of ${product.title}`}
-        onClick={() => increaseQuantity(product.id)}
-      >
-        +
-      </button>
-
+      <div className="quantity">
+        <button
+          aria-label={`Decrease quantity of ${product.title}`}
+          onClick={() => decreaseQuantity(product.id)}
+        >
+          -
+        </button>
+        <p>Quantity: {quantity}</p>
+        <button
+          aria-label={`Increase quantity of ${product.title}`}
+          onClick={() => increaseQuantity(product.id)}
+        >
+          +
+        </button>
+      </div>
       <button
         aria-label={`Remove ${product.title} from cart`}
         onClick={() => removeItem(product.id)}

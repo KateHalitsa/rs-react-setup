@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useProducts } from '../hooks/useProducts';
 import { useCartStore } from '../store/cartStore';
 import { useCartSummary } from '../store/useCartSummary';
-import { CartContent } from '../components/cartContent';
+import { CartContent } from '../components/CartContent';
 
 export const Route = createFileRoute('/cart')({
   component: CartPage,

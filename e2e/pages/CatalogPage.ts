@@ -18,8 +18,7 @@ export function getCatalogPage(page: Page) {
 
     addButton,
 
-    inCartText: (title: string) =>
-      product(title).getByText(/In cart:/u),
+    inCartText: (title: string) => product(title).getByText(/In cart:/u),
 
     addProduct: async (title: string) => {
       await addButton(title).click();
